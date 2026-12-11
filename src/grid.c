@@ -69,3 +69,45 @@ void freeGrid(Cell **grid)
     }
     free(grid);
 }
+
+
+/*
+ * Retourne le nombre de cellules vivantes dans la grille.
+ */
+int countAliveCells(Cell **grid)
+{
+    if (grid == NULL) {
+        return 0;
+    }
+
+    int count = 0;
+    for (int i = 0; i < GRID_SIZE; i++) {
+        for (int j = 0; j < GRID_SIZE; j++) {
+            if (grid[i][j].status == ALIVE) {
+                count++;
+            }
+        }
+    }
+
+    return count;
+}
+
+/*
+ * Retourne 1 si les deux grilles sont identiques, 0 sinon.
+ */
+int gridsAreEqual(Cell **a, Cell **b)
+{
+    if (a == NULL || b == NULL) {
+        return 0;
+    }
+
+    for (int i = 0; i < GRID_SIZE; i++) {
+        for (int j = 0; j < GRID_SIZE; j++) {
+            if (a[i][j].status != b[i][j].status) {
+                return 0;
+            }
+        }
+    }
+
+    return 1;
+}
