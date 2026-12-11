@@ -1,62 +1,29 @@
 /*
- * Game of Life — gestion mémoire de la grille
+ * Game of Life — gestion de la grille
  */
 
+#include <stdio.h>
 #include <stdlib.h>
 #include "grid.h"
 
 Cell **createEmptyGrid(void)
 {
-    Cell **grid = malloc(sizeof(Cell *) * GRID_SIZE);
+    Cell **grid = malloc(GRID_SIZE * sizeof(Cell *));
     if (grid == NULL) {
-        return NULL;
+        fprintf(stderr, "Erreur d'allocation mémoire\n");
+        exit(EXIT_FAILURE);
     }
-
     for (int i = 0; i < GRID_SIZE; i++) {
-        grid[i] = malloc(sizeof(Cell) * GRID_SIZE);
+        grid[i] = malloc(GRID_SIZE * sizeof(Cell));
         if (grid[i] == NULL) {
-            /* On libère les lignes déjà allouées avant d'abandonner */
-            for (int j = i - 1; j >= 0; j--) {
-                free(grid[j]);
-            }
-            free(grid);
-            return NULL;
+            fprintf(stderr, "Erreur d'allocation mémoire\n");
+            exit(EXIT_FAILURE);
         }
         for (int j = 0; j < GRID_SIZE; j++) {
             grid[i][j].status = DEAD;
         }
     }
     return grid;
-}
-
-Cell **createRandomGrid(void)
-{
-    Cell **grid = createEmptyGrid();
-    if (grid == NULL) {
-        return NULL;
-    }
-
-    for (int i = 0; i < GRID_SIZE; i++) {
-        for (int j = 0; j < GRID_SIZE; j++) {
-            grid[i][j].status = rand() % 2;
-        }
-    }
-    return grid;
-}
-
-Cell **copyGrid(Cell **source)
-{
-    Cell **copy = createEmptyGrid();
-    if (copy == NULL) {
-        return NULL;
-    }
-
-    for (int i = 0; i < GRID_SIZE; i++) {
-        for (int j = 0; j < GRID_SIZE; j++) {
-            copy[i][j] = source[i][j];
-        }
-    }
-    return copy;
 }
 
 void freeGrid(Cell **grid)
@@ -70,16 +37,8 @@ void freeGrid(Cell **grid)
     free(grid);
 }
 
-
-/*
- * Retourne le nombre de cellules vivantes dans la grille.
- */
 int countAliveCells(Cell **grid)
 {
-    if (grid == NULL) {
-        return 0;
-    }
-
     int count = 0;
     for (int i = 0; i < GRID_SIZE; i++) {
         for (int j = 0; j < GRID_SIZE; j++) {
@@ -88,19 +47,11 @@ int countAliveCells(Cell **grid)
             }
         }
     }
-
     return count;
 }
 
-/*
- * Retourne 1 si les deux grilles sont identiques, 0 sinon.
- */
 int gridsAreEqual(Cell **a, Cell **b)
 {
-    if (a == NULL || b == NULL) {
-        return 0;
-    }
-
     for (int i = 0; i < GRID_SIZE; i++) {
         for (int j = 0; j < GRID_SIZE; j++) {
             if (a[i][j].status != b[i][j].status) {
@@ -108,6 +59,5 @@ int gridsAreEqual(Cell **a, Cell **b)
             }
         }
     }
-
     return 1;
 }
