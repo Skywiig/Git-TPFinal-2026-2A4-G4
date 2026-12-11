@@ -68,11 +68,66 @@ static void testBlinker(void)
     freeGrid(grid);
 }
 
+static void testCountAliveCells(void)
+{
+    printf("countAliveCells\n");
+    Cell **empty = createEmptyGrid();
+    CHECK(countAliveCells(empty) == 0, "une grille vide a 0 cellule vivante");
+    freeGrid(empty);
+
+    Cell **grid = createBlinker();
+    CHECK(countAliveCells(grid) == 3, "le clignotant a 3 cellules vivantes");
+    nextGeneration(grid);
+    CHECK(countAliveCells(grid) == 3, "le clignotant garde 3 cellules après une génération");
+    freeGrid(grid);
+
+    Cell **full = createEmptyGrid();
+    for (int i = 0; i < GRID_SIZE; i++) {
+        for (int j = 0; j < GRID_SIZE; j++) {
+            full[i][j].status = ALIVE;
+        }
+    }
+    CHECK(countAliveCells(full) == GRID_SIZE * GRID_SIZE, "une grille pleine a GRID_SIZE² cellules vivantes");
+    freeGrid(full);
+}
+
+static void testGridsAreEqual(void)
+{
+    printf("gridsAreEqual\n");
+    Cell **a = createEmptyGrid();
+    Cell **b = createEmptyGrid();
+    CHECK(gridsAreEqual(a, b) == 1, "deux grilles vides sont identiques");
+    freeGrid(a);
+    freeGrid(b);
+
+    a = createBlinker();
+    b = createBlinker();
+    CHECK(gridsAreEqual(a, b) == 1, "deux clignotants identiques sont égaux");
+    CHECK(gridsAreEqual(a, a) == 1, "une grille est égale à elle-même");
+
+    b[0][0].status = ALIVE;
+    CHECK(gridsAreEqual(a, b) == 0, "une seule cellule différente suffit");
+
+    b[0][0].status = DEAD;
+    b[GRID_SIZE - 1][GRID_SIZE - 1].status = ALIVE;
+    CHECK(gridsAreEqual(a, b) == 0, "une différence dans le dernier coin est détectée");
+
+    b[GRID_SIZE - 1][GRID_SIZE - 1].status = DEAD;
+    nextGeneration(b);
+    CHECK(gridsAreEqual(a, b) == 0, "le clignotant change après une génération");
+    nextGeneration(b);
+    CHECK(gridsAreEqual(a, b) == 1, "le clignotant revient à l'identique après deux générations");
+    freeGrid(a);
+    freeGrid(b);
+}
+
 int main(void)
 {
     testNextState();
     testCountNeighbours();
     testBlinker();
+    testCountAliveCells();
+    testGridsAreEqual();
 
     if (failures > 0) {
         printf("\n%d test(s) en échec\n", failures);

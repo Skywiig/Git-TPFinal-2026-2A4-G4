@@ -6,7 +6,7 @@
 #define SYMBOL_ALIVE 'X'
 #define SYMBOL_DEAD  '.'
 
-/* Affiche le numéro de génération puis la grille. */
+/* Affiche le numéro de génération, la grille puis la population. */
 void printGrid(Cell **grid, int generation);
 
 /* Affiche le menu principal. */
