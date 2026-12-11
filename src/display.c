@@ -16,12 +16,15 @@ void printGrid(Cell **grid, int generation)
         }
         printf("\n");
     }
+    int population = countAliveCells(grid);
+    printf("Population : %d %s\n", population, population > 1 ? "cellules" : "cellule");
 }
 
 void printMenu(void)
 {
     printf("\n");
     printf("1 - Génération suivante\n");
+    printf("2 - Enchaîner N générations\n");
     printf("0 - Quitter\n");
 }
 
